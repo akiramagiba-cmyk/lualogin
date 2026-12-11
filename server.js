@@ -1,6 +1,6 @@
 // ============================================================
-// RUDO LICENSE SERVER v3.1
-// Multi-Device Support (Fixed)
+// RUDO LICENSE SERVER v3.2
+// Hardcoded Config (No Env Needed)
 // ============================================================
 
 const express = require('express');
@@ -8,23 +8,17 @@ const TelegramBot = require('node-telegram-bot-api');
 const Database = require('better-sqlite3');
 const path = require('path');
 
-// ================== CONFIG ==================
-const BOT_TOKEN = process.env.BOT_TOKEN;
-const ADMIN_IDS = (process.env.ADMIN_IDS || '')
-  .split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+// ================== CONFIG (HARDCODED) ==================
+const BOT_TOKEN = '9204304222:AAFONF4kGKsuipL_yq3Bm1gbAk0V2AaQpUE';
+const ADMIN_IDS = [5728569894]; // Ang chat ID mo
 const PORT = process.env.PORT || 3000;
 const DEFAULT_MAX_DEVICES = 50;
-
-if (!BOT_TOKEN) {
-  console.error('BOT_TOKEN not set!');
-  process.exit(1);
-}
 
 // ================== DATABASE ==================
 const db = new Database(path.join(__dirname, 'rudo.db'));
 db.pragma('journal_mode = WAL');
 
-// Create tables with proper error handling
+// Create tables
 try {
   db.exec(`
     CREATE TABLE IF NOT EXISTS licenses (
@@ -55,9 +49,7 @@ try {
 try {
   db.exec(`ALTER TABLE licenses ADD COLUMN max_devices INTEGER DEFAULT 50`);
   console.log('[DB] Added max_devices column');
-} catch (e) {
-  // Column already exists — ok lang
-}
+} catch (e) {}
 
 // ================== DB HELPERS ==================
 function createLicense(key, expire, maxDevices = DEFAULT_MAX_DEVICES) {
@@ -220,7 +212,7 @@ const app = express();
 app.use(express.json({limit: '10kb'}));
 
 app.get('/', (req, res) => {
-  res.json({name: 'RUDO License Server', status: 'running', version: '3.1'});
+  res.json({name: 'RUDO License Server', status: 'running', version: '3.2', dev: '@Arcane_028'});
 });
 
 app.post('/api/login', (req, res) => {
@@ -258,12 +250,12 @@ function isAdmin(msg) {
 
 bot.onText(/\/start/, (msg) => {
   bot.sendMessage(msg.chat.id,
-    `RUDO License Bot\n\n` +
+    `RUDO License Bot v3.2\n\n` +
     `Commands:\n` +
     `/login <key> - Check license\n` +
     `/help - All commands\n\n` +
-    `Channel: https://t.me/arcane_rudo\n` +
-    `Owner: @Arcane_028`,
+    `Dev: @Arcane_028\n` +
+    `Channel: https://t.me/arcane_rudo`,
     {parse_mode: 'Markdown'});
 });
 
